@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}
+{% block title %}Not allowed | {{ site.store_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container empty"><span class="eyebrow">403</span><h1 class="mt-2">This area is for the owner</h1><p class="muted">Your account doesn't have access to this page.</p><a class="btn-bb" href="{% url 'home' %}">Back to the shop</a></div></section>
+{% endblock %}

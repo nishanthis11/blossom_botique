@@ -1,0 +1,24 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Track your order | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><span class="eyebrow">Orders</span><h1>Track your order</h1><p class="muted mb-0">Enter the order number from your confirmation email.</p></div></div>
+<section class="section--tight"><div class="container" style="max-width: 820px;">
+  <form method="post" class="card-plain mb-4" novalidate>
+    {% csrf_token %}
+    <div class="row align-items-end">
+      <div class="col-md-5">{% include "shop/_field.html" with field=form.order_number %}</div>
+      <div class="col-md-5">{% include "shop/_field.html" with field=form.email %}</div>
+      <div class="col-md-2 mb-3"><button class="btn-bb w-100" type="submit" style="padding-left:0;padding-right:0">Track</button></div>
+    </div>
+  </form>
+  {% if order %}
+  <div class="card-plain">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-4"><h3 class="mb-0">{{ order.order_number }}</h3><span class="status {{ order.status|status_class }}">{{ order.get_status_display }}</span></div>
+    {% include "shop/_timeline.html" %}
+    <hr class="rule my-4">
+    <p class="mb-1 muted small">{{ order.item_count }} item{{ order.item_count|pluralize }} &middot; {{ order.total|money }} &middot; placed {{ order.created_at|date:"d M Y" }}</p>
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

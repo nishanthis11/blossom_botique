@@ -1,0 +1,68 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Your cart | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>Your cart</h1></div></div>
+<section class="section--tight"><div class="container">
+{% if lines %}
+  <div class="row g-5">
+    <div class="col-lg-8">
+      {% for l in lines %}
+      <div class="cart-line">
+        <a class="cart-line__img" href="{{ l.product.get_absolute_url }}">
+          {% with im=l.product.primary_image %}{% if im %}<img src="{{ im.image.url }}" alt="">{% endif %}{% endwith %}
+        </a>
+        <div>
+          <h3><a href="{{ l.product.get_absolute_url }}">{{ l.product.name }}</a></h3>
+          <div class="meta">{% if l.size %}Size {{ l.size }}{% endif %}{% if l.size and l.color %} &middot; {% endif %}{% if l.color %}{{ l.color }}{% endif %}</div>
+          <div class="meta">{{ l.unit|money }} each</div>
+          {% if l.issue %}<div class="issue">{% if l.product.stock == 0 %}This piece just sold out.{% else %}Only {{ l.product.stock }} left. Please lower the quantity.{% endif %}</div>{% endif %}
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <form method="post" action="{% url 'cart_update' %}" class="d-flex align-items-center gap-2">
+              {% csrf_token %}<input type="hidden" name="key" value="{{ l.key }}">
+              <div class="qty" data-autosubmit="1">
+                <button type="button" data-step="-1" aria-label="Decrease">&minus;</button>
+                <input type="number" name="qty" value="{{ l.qty }}" min="1" max="{{ l.product.stock|default:1 }}" aria-label="Quantity">
+                <button type="button" data-step="1" aria-label="Increase">+</button>
+              </div>
+            </form>
+            <form method="post" action="{% url 'cart_remove' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ l.key }}"><button class="btn-text" type="submit">Remove</button></form>
+          </div>
+        </div>
+        <div class="cart-line__side text-end">{{ l.total|money }}</div>
+      </div>
+      {% endfor %}
+      <a class="link-arrow d-inline-block mt-4" href="{% url 'shop_all' %}">Continue shopping</a>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="summary">
+        <h2>Order summary</h2>
+        <form method="post" action="{% url 'cart_coupon' %}" class="mb-3">
+          {% csrf_token %}
+          {% if t.coupon %}
+            <div class="d-flex justify-content-between align-items-center small"><span>Code <strong>{{ t.coupon.code }}</strong> applied ({{ t.coupon.label }})</span><button class="btn-text" name="remove" value="1" type="submit">Remove</button></div>
+          {% else %}
+            <div class="d-flex gap-2"><input class="form-control" type="text" name="code" placeholder="Coupon code" aria-label="Coupon code" value="{{ coupon_code }}"><button class="btn-bb-outline btn-sm-bb" type="submit">Apply</button></div>
+            {% if t.coupon_error %}<div class="field-error">{{ t.coupon_error }}</div>{% endif %}
+          {% endif %}
+        </form>
+        <div class="row-line"><span>Subtotal</span><span>{{ t.subtotal|money }}</span></div>
+        {% if t.discount %}<div class="row-line"><span>Discount</span><span>&minus;{{ t.discount|money }}</span></div>{% endif %}
+        <div class="row-line"><span>Shipping</span><span>{% if t.shipping %}{{ t.shipping|money }}{% else %}Free{% endif %}</span></div>
+        {% if t.remaining_for_free %}<div class="free-note">Add {{ t.remaining_for_free|money }} more for free shipping.</div>{% endif %}
+        <div class="row-line total"><span>Total</span><span>{{ t.total|money }}</span></div>
+        {% if has_issue %}
+          <p class="field-error mt-3">Fix the items marked above to continue.</p>
+          <button class="btn-bb w-100 mt-2" disabled>Checkout</button>
+        {% else %}
+          <a class="btn-bb w-100 mt-3" href="{% url 'checkout' %}">Checkout</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="empty"><h2>Your cart is empty</h2><p class="muted">Find something you love.</p><a class="btn-bb" href="{% url 'shop_all' %}">Shop the collection</a></div>
+{% endif %}
+</div></section>
+{% endblock %}

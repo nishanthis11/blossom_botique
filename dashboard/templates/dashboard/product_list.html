@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Products</h1><p class="muted">Add, edit and hide the pieces in your shop.</p></div>
+  <a class="btn-bb" href="{% url 'dashboard:product_create' %}"><i class="fa-solid fa-plus me-1"></i> Add product</a></div>
+
+<form class="d-filter" method="get">
+  <input class="form-control" type="search" name="q" value="{{ cur.q }}" placeholder="Search name or SKU">
+  <select class="form-select" name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if cur.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select class="form-select" name="status"><option value="">Any status</option><option value="active" {% if cur.status == "active" %}selected{% endif %}>Visible</option><option value="inactive" {% if cur.status == "inactive" %}selected{% endif %}>Hidden</option></select>
+  <select class="form-select" name="stock"><option value="">Any stock</option><option value="low" {% if cur.stock == "low" %}selected{% endif %}>Low stock</option><option value="out" {% if cur.stock == "out" %}selected{% endif %}>Sold out</option></select>
+  <button class="btn-bb btn-sm-bb" type="submit">Filter</button>
+  <a class="btn-text" href="{% url 'dashboard:product_list' %}">Reset</a>
+</form>
+
+<div class="d-card p-0"><div class="d-table-wrap"><table class="d-table">
+  <thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Flags</th><th>Visible</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{% with im=p.primary_image %}{% if im %}<img class="thumb" src="{{ im.image.url }}" alt="">{% else %}<span class="thumb"></span>{% endif %}{% endwith %}</td>
+      <td><a href="{% url 'dashboard:product_edit' p.pk %}"><strong>{{ p.name }}</strong></a><div class="muted small">{{ p.sku }}</div></td>
+      <td>{{ p.category.name }}</td>
+      <td>{% if p.on_sale %}<span class="muted small text-decoration-line-through">{{ p.price|money }}</span><br>{{ p.current_price|money }}{% else %}{{ p.price|money }}{% endif %}</td>
+      <td>{% if p.stock == 0 %}<span class="pill pill--bad">Sold out</span>{% elif p.is_low_stock %}<span class="pill pill--warn">{{ p.stock }} low</span>{% else %}{{ p.stock }}{% endif %}</td>
+      <td>{% if p.is_new_arrival %}<span class="pill">New</span> {% endif %}{% if p.is_best_seller %}<span class="pill">Best</span>{% endif %}</td>
+      <td><form method="post" action="{% url 'dashboard:product_toggle' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="pill {% if p.is_active %}pill--ok{% endif %}" style="cursor:pointer" type="submit" title="Click to {% if p.is_active %}hide{% else %}show{% endif %}">{% if p.is_active %}Visible{% else %}Hidden{% endif %}</button></form></td>
+      <td class="text-end"><span class="act">
+        <a href="{% url 'dashboard:product_edit' p.pk %}">Edit</a>
+        <a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">View</a>
+        <form method="post" action="{% url 'dashboard:product_delete' p.pk %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}? This cannot be undone.');">{% csrf_token %}<button class="danger" type="submit">Delete</button></form>
+      </span></td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="text-center muted py-5">No products found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "shop/_pagination.html" %}
+{% endblock %}

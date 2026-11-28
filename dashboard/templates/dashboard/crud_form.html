@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if obj %}Edit{% else %}New{% endif %} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><a class="small" href="{% url 'dashboard:crud_list' key %}">&larr; {{ cfg.title }}</a><h1>{% if obj %}Edit {{ cfg.singular }}{% else %}New {{ cfg.singular }}{% endif %}</h1></div></div>
+<div class="row"><div class="col-xl-7"><div class="d-card">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% include "shop/_field.html" with field=field %}{% endfor %}
+    <div class="d-flex gap-3 align-items-center mt-3"><button class="btn-bb" type="submit">Save</button><a class="btn-text" href="{% url 'dashboard:crud_list' key %}">Cancel</a></div>
+  </form>
+</div></div></div>
+{% endblock %}

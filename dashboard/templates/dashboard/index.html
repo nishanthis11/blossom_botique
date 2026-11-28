@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="dash-top">
+  <div><span class="eyebrow">{% now "l, j F Y" %}</span><h1>Good to see you{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1></div>
+  <div class="d-flex gap-2"><a class="btn-bb btn-sm-bb" href="{% url 'dashboard:product_create' %}"><i class="fa-solid fa-plus me-1"></i> Add product</a><a class="btn-bb-outline btn-sm-bb" href="{% url 'dashboard:order_list' %}?status=pending">Pending orders ({{ pending_orders }})</a></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Revenue</div><div class="num">{{ revenue|money }}</div><div class="sub">{{ month_revenue|money }} this month &middot; excl. cancelled</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Orders</div><div class="num">{{ total_orders }}</div><div class="sub">{{ pending_orders }} waiting for you</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Products</div><div class="num">{{ total_products }}</div><div class="sub">{{ active_products }} visible in the shop</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Customers</div><div class="num">{{ customers }}</div><div class="sub">{{ open_enquiries }} open enquir{{ open_enquiries|pluralize:"y,ies" }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-8">
+    <div class="d-card h-100">
+      <div class="d-flex justify-content-between align-items-baseline"><h2>Sales, last 14 days</h2><span class="muted small">{{ series_total|money }} total</span></div>
+      <div class="bars" role="img" aria-label="Daily sales for the last 14 days">
+        {% for s in series %}<div class="bar" style="height: {{ s.pct }}%" title="{{ s.day|date:'j M' }}: {{ s.total|money }} from {{ s.n }} order{{ s.n|pluralize }}"></div>{% endfor %}
+      </div>
+      <div class="bar-labels">{% for s in series %}<span>{{ s.day|date:"j" }}</span>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="d-card h-100">
+      <h2>Orders by status</h2>
+      <table class="d-table"><tbody>
+        {% for label, n, code in status_counts %}<tr><td><span class="status {{ code|status_class }}">{{ label }}</span></td><td class="text-end"><a href="{% url 'dashboard:order_list' %}?status={{ code }}">{{ n }}</a></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="d-card h-100">
+      <div class="d-flex justify-content-between align-items-baseline"><h2>Recent orders</h2><a class="small" href="{% url 'dashboard:order_list' %}">All orders</a></div>
+      <div class="d-table-wrap"><table class="d-table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+          <tr><td><a href="{% url 'dashboard:order_detail' o.pk %}"><strong>{{ o.order_number }}</strong></a><div class="muted small">{{ o.created_at|date:"j M, H:i" }}</div></td><td>{{ o.full_name }}</td><td>{{ o.total|money }}</td><td><span class="status {{ o.status|status_class }}">{{ o.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">No orders yet.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="d-card h-100">
+      <div class="d-flex justify-content-between align-items-baseline"><h2>Low stock</h2><a class="small" href="{% url 'dashboard:product_list' %}?stock=low">View all</a></div>
+      <table class="d-table"><tbody>
+        {% for p in low_stock %}
+          <tr><td><a href="{% url 'dashboard:product_edit' p.pk %}">{{ p.name }}</a><div class="muted small">{{ p.sku }}</div></td><td class="text-end">{% if p.stock == 0 %}<span class="pill pill--bad">Sold out</span>{% else %}<span class="pill pill--warn">{{ p.stock }} left</span>{% endif %}</td></tr>
+        {% empty %}<tr><td class="muted">Everything is well stocked.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="d-card">
+  <h2>Top sellers</h2>
+  <table class="d-table"><thead><tr><th>Product</th><th>Sold</th><th>Earned</th></tr></thead><tbody>
+    {% for t in top_products %}<tr><td>{{ t.name }}</td><td>{{ t.sold }}</td><td>{{ t.earned|money }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">Sales will appear here once orders come in.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

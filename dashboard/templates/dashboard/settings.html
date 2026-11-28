@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Store settings{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Store settings</h1><p class="muted">Your shop's name, contact details, shipping and About page.</p></div></div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-xl-6"><div class="d-card mb-3"><h3>Brand</h3>
+      {% include "shop/_field.html" with field=form.store_name %}{% include "shop/_field.html" with field=form.tagline %}{% include "shop/_field.html" with field=form.announcement %}{% include "shop/_field.html" with field=form.owner_name %}
+    </div>
+    <div class="d-card mb-3"><h3>Contact</h3>
+      {% include "shop/_field.html" with field=form.email %}{% include "shop/_field.html" with field=form.phone %}{% include "shop/_field.html" with field=form.address %}{% include "shop/_field.html" with field=form.opening_hours %}{% include "shop/_field.html" with field=form.instagram_url %}
+    </div></div>
+    <div class="col-xl-6"><div class="d-card mb-3"><h3>Shipping &amp; payment</h3>
+      {% include "shop/_field.html" with field=form.shipping_fee %}{% include "shop/_field.html" with field=form.free_shipping_above %}{% include "shop/_field.html" with field=form.upi_id %}
+    </div>
+    <div class="d-card mb-3"><h3>About page</h3>{% include "shop/_field.html" with field=form.about_story %}</div></div>
+  </div>
+  <button class="btn-bb" type="submit">Save settings</button>
+</form>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ site.store_name }} | {{ site.tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    {% if banners %}
+      {% for b in banners %}
+      <div class="hero-slide {% if forloop.first %}on{% endif %}">
+        <div class="row align-items-stretch g-0">
+          <div class="col-lg-6 order-2 order-lg-1 d-flex align-items-center">
+            <div class="hero__copy pe-lg-5">
+              <span class="eyebrow">{{ site.store_name }}</span>
+              <h1>{{ b.title }}</h1>
+              {% if b.subtitle %}<p>{{ b.subtitle }}</p>{% endif %}
+              {% if b.link %}<a class="btn-bb" href="{{ b.link }}">{{ b.button_text|default:"Shop now" }}</a>{% endif %}
+              {% if banners|length > 1 %}
+              <div class="hero-dots" aria-hidden="true">
+                {% for x in banners %}<button type="button" class="{% if forloop.counter == forloop.parentloop.counter %}on{% endif %}"></button>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-lg-6 order-1 order-lg-2">
+            <div class="hero__imgwrap hero__img">
+              {% if b.image %}<img src="{{ b.image.url }}" alt="{{ b.title }}">{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="row align-items-stretch g-0">
+        <div class="col-lg-6 d-flex align-items-center"><div class="hero__copy">
+          <span class="eyebrow">{{ site.store_name }}</span>
+          <h1>{{ site.tagline }}</h1>
+          <a class="btn-bb" href="{% url 'shop_all' %}">Shop the collection</a>
+        </div></div>
+        <div class="col-lg-6"><div class="hero__imgwrap hero__img"></div></div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="strip">
+  <div class="container"><div class="row g-0">
+    <div class="col-12 col-md-4"><div class="col"><i class="fa-solid fa-truck-fast"></i>{% if site.free_shipping_above %}Free shipping above {{ site.free_shipping_above|money }}{% else %}Shipping across India{% endif %}</div></div>
+    <div class="col-12 col-md-4"><div class="col"><i class="fa-solid fa-hand-holding-dollar"></i>Cash on delivery available</div></div>
+    <div class="col-12 col-md-4"><div class="col"><i class="fa-regular fa-comments"></i>Questions? Ask our assistant</div></div>
+  </div></div>
+</div>
+
+{% if categories %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Shop by category</h2><a class="link-arrow" href="{% url 'shop_all' %}">View all</a></div>
+    <div class="row g-4">
+      {% for c in categories %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a class="cat-tile" href="{{ c.get_absolute_url }}">
+          <div class="cat-tile__img">{% if c.image %}<img src="{{ c.image.url }}" alt="" loading="lazy">{% endif %}</div>
+          <div class="cat-tile__name">{{ c.name }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_products %}
+<section class="section section--white">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Just in</span><h2 class="mt-1 mb-0">New arrivals</h2></div><a class="link-arrow" href="{% url 'new_arrivals' %}">See all new</a></div>
+    <div class="row g-4">
+      {% for p in new_products %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--blush">
+  <div class="container">
+    <div class="statement">
+      <span class="eyebrow">Our idea</span>
+      <p class="mt-3">{{ site.tagline }}.</p>
+      <a class="link-arrow d-inline-block mt-4" href="{% url 'about' %}">Read our story</a>
+    </div>
+  </div>
+</section>
+
+{% if best_products %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Loved most</span><h2 class="mt-1 mb-0">Best sellers</h2></div><a class="link-arrow" href="{% url 'best_sellers' %}">See all best sellers</a></div>
+    <div class="row g-4">
+      {% for p in best_products %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if testimonials %}
+<section class="section section--white">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Kind words</span><h2 class="mt-1 mb-0">From our customers</h2></div></div>
+    <div class="row g-4">
+      {% for r in testimonials %}
+      <div class="col-md-4"><figure class="quote">
+        <span class="stars">{% for st in r.rating|stars %}<i class="fa-{{ st }} fa-star"></i>{% endfor %}</span>
+        <blockquote>{{ r.comment|truncatechars:160 }}</blockquote>
+        <figcaption>{{ r.name }} &middot; <a href="{{ r.product.get_absolute_url }}">{{ r.product.name }}</a></figcaption>
+      </figure></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

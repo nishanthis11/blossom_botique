@@ -1,0 +1,52 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Checkout | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>Checkout</h1></div></div>
+<section class="section--tight"><div class="container">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="mb-3">Delivery details</h2>
+        <div class="row">
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.full_name %}</div>
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.phone %}</div>
+        </div>
+        {% include "shop/_field.html" with field=form.email %}
+        {% include "shop/_field.html" with field=form.address %}
+        <div class="row">
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.city %}</div>
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.state %}</div>
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.pincode %}</div>
+        </div>
+        {% include "shop/_field.html" with field=form.notes %}
+
+        <h2 class="mt-4 mb-3">Payment</h2>
+        {% for radio in form.payment_method %}
+          <label class="pay-opt" for="{{ radio.id_for_label }}"><span class="d-flex gap-2 align-items-start">{{ radio.tag }}<span>{{ radio.choice_label }}</span></span></label>
+        {% endfor %}
+        {% for e in form.payment_method.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        {% if site.upi_id %}<p class="field-help">UPI ID: {{ site.upi_id }}. Please pay after placing the order and quote your order number.</p>{% endif %}
+      </div>
+
+      <div class="col-lg-5">
+        <div class="summary">
+          <h2>Your order</h2>
+          {% for l in lines %}
+            <div class="row-line"><span>{{ l.product.name }} <span class="muted">&times; {{ l.qty }}{% if l.size %} &middot; {{ l.size }}{% endif %}{% if l.color %} &middot; {{ l.color }}{% endif %}</span></span><span>{{ l.total|money }}</span></div>
+          {% endfor %}
+          <hr class="rule my-2">
+          <div class="row-line"><span>Subtotal</span><span>{{ t.subtotal|money }}</span></div>
+          {% if t.discount %}<div class="row-line"><span>Discount ({{ t.coupon.code }})</span><span>&minus;{{ t.discount|money }}</span></div>{% endif %}
+          <div class="row-line"><span>Shipping</span><span>{% if t.shipping %}{{ t.shipping|money }}{% else %}Free{% endif %}</span></div>
+          <div class="row-line total"><span>Total</span><span>{{ t.total|money }}</span></div>
+          <button class="btn-bb w-100 mt-4" type="submit">Place order</button>
+          <p class="field-help mt-3 mb-0">By placing your order you agree to be contacted about its delivery. <a href="{% url 'cart' %}">Edit cart</a></p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Order confirmed | {{ site.store_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width: 820px;">
+  <div class="text-center mb-5">
+    <span class="eyebrow">Thank you</span>
+    <h1 class="mt-2">Your order is in</h1>
+    <p class="muted">Order <strong>{{ order.order_number }}</strong>. A confirmation has been sent to {{ order.email }}.</p>
+  </div>
+
+  <div class="card-plain mb-4">
+    <h3 class="mb-3">What happens next</h3>
+    {% include "shop/_timeline.html" %}
+  </div>
+
+  <div class="card-plain mb-4">
+    <h3 class="mb-3">Items</h3>
+    <table class="table-plain">
+      <tbody>
+      {% for i in order.items.all %}
+        <tr><td>{{ i.name }}<div class="muted small">{% if i.size %}Size {{ i.size }}{% endif %}{% if i.size and i.color %} &middot; {% endif %}{{ i.color }}</div></td><td>&times; {{ i.quantity }}</td><td class="text-end">{{ i.line_total|money }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="mt-3 text-end">
+      {% if order.discount %}<div class="muted">Discount &minus;{{ order.discount|money }}</div>{% endif %}
+      <div class="muted">Shipping {% if order.shipping %}{{ order.shipping|money }}{% else %}Free{% endif %}</div>
+      <div class="fs-5 mt-1">Total {{ order.total|money }}</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6"><div class="card-plain h-100"><h3>Delivering to</h3><p class="mb-0">{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}<br>{{ order.phone }}</p></div></div>
+    <div class="col-md-6"><div class="card-plain h-100"><h3>Payment</h3><p class="mb-0">{{ order.get_payment_method_display }}.{% if order.payment_method == "upi" and site.upi_id %} Please pay to <strong>{{ site.upi_id }}</strong> and quote {{ order.order_number }}.{% endif %}</p></div></div>
+  </div>
+
+  <div class="text-center mt-5 d-flex gap-3 justify-content-center flex-wrap">
+    {% if user.is_authenticated %}<a class="btn-bb-outline" href="{{ order.get_absolute_url }}">View order</a>{% endif %}
+    <a class="btn-bb" href="{% url 'shop_all' %}">Continue shopping</a>
+  </div>
+</div></section>
+{% endblock %}

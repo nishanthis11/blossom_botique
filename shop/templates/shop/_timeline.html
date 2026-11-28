@@ -1,0 +1,16 @@
+{% load shop_extras %}
+{% if order.status == "cancelled" %}
+  <p><span class="status st-cancelled">Cancelled</span></p>
+{% else %}
+  <ol class="tl" aria-label="Order progress">
+    {% for step in order.timeline %}
+      <li class="{% if step.done %}done{% endif %} {% if step.current %}current{% endif %}">{{ step.label }}</li>
+    {% endfor %}
+  </ol>
+{% endif %}
+{% if order.tracking_number %}<p class="mt-4 mb-0 small"><span class="muted">Courier tracking number:</span> <strong>{{ order.tracking_number }}</strong></p>{% endif %}
+<ul class="event-log mt-4">
+  {% for e in order.events.all reversed %}
+    <li><time>{{ e.created_at|date:"d M Y, H:i" }}</time><span><strong>{{ e.get_status_display }}</strong>{% if e.note %} &mdash; {{ e.note }}{% endif %}</span></li>
+  {% endfor %}
+</ul>

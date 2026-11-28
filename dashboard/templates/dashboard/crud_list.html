@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>{{ cfg.title }}</h1><p class="muted">{{ cfg.hint }}</p></div>
+  <div class="d-flex gap-2">{% if cfg.export %}<a class="btn-bb-outline" href="{% url 'dashboard:subscriber_export' %}">Download CSV</a>{% endif %}
+  {% if not cfg.no_create %}<a class="btn-bb" href="{% url 'dashboard:crud_create' key %}"><i class="fa-solid fa-plus me-1"></i> Add {{ cfg.singular }}</a>{% endif %}</div></div>
+<div class="d-card p-0"><div class="d-table-wrap"><table class="d-table">
+  <thead><tr>{% for label, field in cfg.columns %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for obj in objects %}
+    <tr>
+      {% for label, field in cfg.columns %}
+        {% with value=obj|attr:field %}
+        <td>{% if forloop.first %}<a href="{% url 'dashboard:crud_edit' key obj.pk %}"><strong>{{ value }}</strong></a>
+          {% elif value is True %}<span class="pill pill--ok">Yes</span>
+          {% elif value is False %}<span class="pill">No</span>
+          {% else %}{{ value }}{% endif %}</td>
+        {% endwith %}
+      {% endfor %}
+      <td class="text-end"><span class="act"><a href="{% url 'dashboard:crud_edit' key obj.pk %}">Edit</a>
+        <form method="post" action="{% url 'dashboard:crud_delete' key obj.pk %}" onsubmit="return confirm('Delete this {{ cfg.singular }}?');">{% csrf_token %}<button class="danger" type="submit">Delete</button></form></span></td>
+    </tr>
+  {% empty %}<tr><td colspan="{{ cfg.columns|length|add:1 }}" class="text-center muted py-5">Nothing here yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "shop/_pagination.html" %}
+{% endblock %}

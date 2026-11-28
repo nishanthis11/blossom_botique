@@ -1,0 +1,154 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ product.name }} | {{ site.store_name }}{% endblock %}
+{% block meta_desc %}{{ product.description|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<section class="section--tight">
+  <div class="container">
+    <nav class="small muted mb-4" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> / {{ product.name }}</nav>
+    {% if not product.is_active %}<div class="alert alert-warning">This product is hidden from customers. You can see it because you're signed in as the owner.</div>{% endif %}
+
+    <div class="row g-5">
+      <div class="col-lg-6">
+        {% with imgs=product.image_list %}
+          <div class="pd-main">
+            {% if imgs %}<img id="pdMainImg" src="{{ imgs.0.image.url }}" alt="{{ imgs.0.alt_text|default:product.name }}">{% else %}<span class="img-placeholder">{{ product.name }}</span>{% endif %}
+          </div>
+          {% if imgs|length > 1 %}
+          <div class="pd-thumbs">
+            {% for im in imgs %}
+              <button type="button" class="{% if forloop.first %}on{% endif %}" data-src="{{ im.image.url }}" data-alt="{{ im.alt_text|default:product.name }}" aria-label="Show photo {{ forloop.counter }}"><img src="{{ im.image.url }}" alt=""></button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="col-lg-5 offset-lg-1">
+        <span class="eyebrow">{{ product.category.name }}</span>
+        <h1 class="pd-title">{{ product.name }}</h1>
+        {% if rating.n %}<a class="small d-inline-block mb-2 text-decoration-none" href="#reviews"><span class="stars">{% for st in rating.avg|stars %}<i class="fa-{{ st }} fa-star"></i>{% endfor %}</span> <span class="muted">{{ rating.avg|floatformat:1 }} &middot; {{ rating.n }} review{{ rating.n|pluralize }}</span></a>{% endif %}
+        <div class="pd-price price">
+          {% if product.on_sale %}<span class="was">{{ product.price|money }}</span><span class="now">{{ product.current_price|money }}</span><span class="off">{{ product.discount_percent }}% off</span>
+          {% else %}<span class="now">{{ product.price|money }}</span>{% endif %}
+        </div>
+        <p class="avail {% if not product.in_stock %}avail--out{% elif product.is_low_stock %}avail--low{% else %}avail--ok{% endif %}">{{ product.availability }}</p>
+
+        {% if product.in_stock %}
+        <form method="post" action="{% url 'cart_add' %}">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ product.pk }}">
+          {% if product.size_list %}
+          <fieldset class="opt-group">
+            <legend>Size <button type="button" class="btn-text ms-2" data-bs-toggle="modal" data-bs-target="#sizeGuide">Size guide</button></legend>
+            <div class="opt-pills">
+              {% for s in product.size_list %}<input type="radio" name="size" id="size{{ forloop.counter }}" value="{{ s }}" required><label for="size{{ forloop.counter }}">{{ s }}</label>{% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+          {% if product.color_list %}
+          <fieldset class="opt-group">
+            <legend>Colour</legend>
+            <div class="opt-pills">
+              {% for c in product.color_list %}<input type="radio" name="color" id="color{{ forloop.counter }}" value="{{ c }}" required {% if product.color_list|length == 1 %}checked{% endif %}><label for="color{{ forloop.counter }}">{{ c }}</label>{% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+          <div class="opt-group">
+            <span class="eyebrow d-block mb-2">Quantity</span>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Decrease">&minus;</button>
+              <input type="number" name="qty" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
+              <button type="button" data-step="1" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="d-grid gap-2 d-sm-flex">
+            <button class="btn-bb flex-fill" type="submit">Add to cart</button>
+            <button class="btn-bb-outline flex-fill" type="submit" name="buy_now" value="1">Buy now</button>
+          </div>
+        </form>
+        {% else %}
+          <button class="btn-bb" disabled>Sold out</button>
+        {% endif %}
+
+        <form class="mt-3 wish-form-inline" method="post" action="{% url 'wishlist_toggle' product.pk %}">
+          {% csrf_token %}
+          <button class="btn-text" type="submit"><i class="{% if product.pk in wished_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart me-1"></i>{% if product.pk in wished_ids %}Remove from wishlist{% else %}Save to wishlist{% endif %}</button>
+        </form>
+
+        {% if product.description %}
+        <div class="prose mt-4">{{ product.description|linebreaks }}</div>
+        {% endif %}
+
+        <dl class="pd-meta mb-0">
+          <dt>SKU</dt><dd>{{ product.sku }}</dd>
+          <dt>Category</dt><dd><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section--tight" id="reviews"><div class="container">
+  <div class="row g-5">
+    <div class="col-lg-5">
+      <h2>Reviews</h2>
+      {% if rating.n %}<p class="fs-4 mb-1"><span class="stars">{% for st in rating.avg|stars %}<i class="fa-{{ st }} fa-star"></i>{% endfor %}</span> {{ rating.avg|floatformat:1 }} <span class="muted fs-6">from {{ rating.n }} review{{ rating.n|pluralize }}</span></p>
+      {% else %}<p class="muted">No reviews yet. Be the first to share how it fits.</p>{% endif %}
+      {% if user.is_authenticated %}
+        {% if can_review %}
+        <form method="post" action="{% url 'review_add' product.slug %}" class="card-plain mt-3">
+          {% csrf_token %}<h3>Write a review</h3>
+          {% include "shop/_field.html" with field=review_form.rating %}
+          {% include "shop/_field.html" with field=review_form.title %}
+          {% include "shop/_field.html" with field=review_form.comment %}
+          <button class="btn-bb btn-sm-bb" type="submit">Submit review</button>
+        </form>
+        {% endif %}
+      {% else %}<p class="mt-3"><a href="{% url 'login' %}?next={{ request.path }}">Sign in</a> to write a review.</p>{% endif %}
+    </div>
+    <div class="col-lg-7">
+      {% for r in reviews %}
+      <div class="review">
+        <div class="d-flex justify-content-between"><span class="stars">{% for st in r.rating|stars %}<i class="fa-{{ st }} fa-star"></i>{% endfor %}</span><span class="muted small">{{ r.created_at|date:"j M Y" }}</span></div>
+        {% if r.title %}<h4 class="mt-2 mb-1">{{ r.title }}</h4>{% endif %}
+        <p class="mb-1">{{ r.comment }}</p>
+        <div class="muted small">{{ r.name }}{% if r.verified %} &middot; <i class="fa-solid fa-circle-check"></i> Verified buyer{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div></section>
+
+{% if related %}
+<section class="section section--white">
+  <div class="container">
+    <div class="section-head"><h2>You may also like</h2></div>
+    <div class="row g-4">
+      {% for p in related %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% if recent %}
+<section class="section--tight"><div class="container">
+  <div class="section-head"><h2>Recently viewed</h2></div>
+  <div class="row g-4">{% for p in recent %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<div class="modal fade" id="sizeGuide" tabindex="-1" aria-labelledby="sizeGuideLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius:0">
+    <div class="modal-header"><h3 class="modal-title" id="sizeGuideLabel">Size guide</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <p class="muted small">General body measurements in inches. If you're between sizes, choose the larger one, or message us for help.</p>
+      <table class="table-plain"><thead><tr><th>Size</th><th>Bust</th><th>Waist</th><th>Hips</th></tr></thead><tbody>
+        <tr><td>XS</td><td>32</td><td>26</td><td>35</td></tr><tr><td>S</td><td>34</td><td>28</td><td>37</td></tr>
+        <tr><td>M</td><td>36</td><td>30</td><td>39</td></tr><tr><td>L</td><td>38</td><td>32</td><td>41</td></tr>
+        <tr><td>XL</td><td>40</td><td>34</td><td>43</td></tr><tr><td>XXL</td><td>42</td><td>36</td><td>45</td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

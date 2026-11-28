@@ -1,0 +1,20 @@
+{% load shop_extras %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice {{ order.order_number }}</title>
+<style>
+ body{font-family:Georgia,serif;color:#3d2b25;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+ h1{font-weight:500;margin:0} table{width:100%;border-collapse:collapse;margin:1.5rem 0} th,td{padding:.55rem .4rem;border-bottom:1px solid #e6dbd0;text-align:left;font-size:.95rem}
+ th{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:400;color:#6b564e} .r{text-align:right} .muted{color:#6b564e;font-size:.9rem}
+ .top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #3d2b25;padding-bottom:1rem}
+ button{background:#3d2b25;color:#faf5ee;border:0;padding:.6rem 1.2rem;cursor:pointer} @media print{button{display:none}}
+</style></head><body>
+<div class="top"><div><h1>{{ site.store_name }}</h1><div class="muted">{{ site.address|linebreaksbr }}{% if site.phone %}<br>{{ site.phone }}{% endif %}{% if site.email %}<br>{{ site.email }}{% endif %}</div></div>
+<div class="r"><strong>Invoice</strong><br>{{ order.order_number }}<br><span class="muted">{{ order.created_at|date:"d M Y" }}</span></div></div>
+<p><span class="muted">Billed and shipped to</span><br><strong>{{ order.full_name }}</strong><br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}<br>{{ order.phone }}</p>
+<table><thead><tr><th>Item</th><th>Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>
+{% for i in order.items.all %}<tr><td>{{ i.name }}<div class="muted">{{ i.sku }}{% if i.size %} &middot; {{ i.size }}{% endif %}{% if i.color %} &middot; {{ i.color }}{% endif %}</div></td><td>{{ i.quantity }}</td><td class="r">{{ i.unit_price|money }}</td><td class="r">{{ i.line_total|money }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="r">Subtotal {{ order.subtotal|money }}<br>{% if order.discount %}Discount ({{ order.coupon_code }}) &minus;{{ order.discount|money }}<br>{% endif %}Shipping {% if order.shipping %}{{ order.shipping|money }}{% else %}Free{% endif %}<br><strong style="font-size:1.2rem">Total {{ order.total|money }}</strong><br><span class="muted">{{ order.get_payment_method_display }} &middot; {% if order.is_paid %}Paid{% else %}Payment pending{% endif %}</span></div>
+<p class="muted" style="margin-top:2rem">Thank you for shopping with {{ site.store_name }}.</p>
+<button onclick="window.print()">Print</button>
+</body></html>

@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ customer.get_full_name|default:customer.email }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><a class="small" href="{% url 'dashboard:customer_list' %}">&larr; All customers</a><h1>{{ customer.get_full_name|default:customer.email }}</h1><p class="muted">Joined {{ customer.date_joined|date:"j M Y" }} &middot; {{ orders|length }} order{{ orders|length|pluralize }} &middot; {{ spent|money }} spent</p></div>
+  <form method="post" action="{% url 'dashboard:customer_toggle' customer.pk %}" onsubmit="return confirm('{% if customer.is_active %}Disable{% else %}Re-enable{% endif %} this account?');">{% csrf_token %}<button class="btn-bb-outline btn-sm-bb" type="submit">{% if customer.is_active %}Disable account{% else %}Re-enable account{% endif %}</button></form></div>
+<div class="row g-3">
+  <div class="col-xl-4"><div class="d-card">
+    <h3>Contact</h3>
+    <p class="mb-1"><a href="mailto:{{ customer.email }}">{{ customer.email }}</a></p>
+    {% if profile and profile.phone %}<p class="mb-1">{{ profile.phone }}</p>{% endif %}
+    {% if profile and profile.address %}<p class="mb-0 mt-3 muted small">Saved address</p><p>{{ profile.address|linebreaksbr }}<br>{{ profile.city }} {{ profile.state }} {{ profile.pincode }}</p>{% endif %}
+  </div></div>
+  <div class="col-xl-8"><div class="d-card">
+    <h3>Orders</h3>
+    <table class="d-table"><thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    {% for o in orders %}<tr><td><a href="{% url 'dashboard:order_detail' o.pk %}">{{ o.order_number }}</a></td><td>{{ o.created_at|date:"j M Y" }}</td><td>{{ o.total|money }}</td><td><span class="status {{ o.status|status_class }}">{{ o.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">No orders yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div>
+</div>
+{% endblock %}

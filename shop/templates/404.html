@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}
+{% block title %}Page not found | {{ site.store_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container empty"><span class="eyebrow">404</span><h1 class="mt-2">We couldn't find that page</h1><p class="muted">It may have moved, or the piece may no longer be available.</p><a class="btn-bb" href="{% url 'shop_all' %}">Browse the shop</a></div></section>
+{% endblock %}

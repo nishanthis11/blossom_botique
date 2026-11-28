@@ -1,0 +1,26 @@
+{% extends "shop/base.html" %}
+{% block title %}About | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><span class="eyebrow">About us</span><h1>The story of {{ site.store_name }}</h1></div></div>
+<section class="section"><div class="container">
+  <div class="row g-5">
+    <div class="col-lg-7 prose">
+      {% for para in story %}<p {% if forloop.first %}class="fs-5"{% endif %}>{{ para }}</p>
+      {% empty %}<p class="fs-5">{{ site.tagline }}.</p><p class="muted">The owner can write this page in the dashboard under Store settings.</p>{% endfor %}
+      {% if site.owner_name %}<p class="serif fs-4 mt-4">&mdash; {{ site.owner_name }}</p>{% endif %}
+    </div>
+    <div class="col-lg-4 offset-lg-1">
+      <div class="card-plain">
+        <h3>Visit or write to us</h3>
+        <ul class="list-unstyled mb-0 mt-3">
+          {% if site.address %}<li class="mb-2">{{ site.address|linebreaksbr }}</li>{% endif %}
+          {% if site.opening_hours %}<li class="mb-2">{{ site.opening_hours }}</li>{% endif %}
+          {% if site.phone %}<li class="mb-2"><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
+          {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        </ul>
+        <a class="btn-bb-outline mt-4 d-block" href="{% url 'contact' %}">Send a message</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

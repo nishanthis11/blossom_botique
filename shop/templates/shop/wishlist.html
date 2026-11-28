@@ -1,0 +1,12 @@
+{% extends "shop/base.html" %}
+{% block title %}Wishlist | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>Your wishlist</h1><p class="muted mb-0">Pieces you've saved for later.</p></div></div>
+<section class="section--tight"><div class="container">
+  {% if products %}
+    <div class="row g-4">{% for p in products %}<div class="col-6 col-md-4 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}</div>
+  {% else %}
+    <div class="empty"><h2>Nothing saved yet</h2><p class="muted">Tap the heart on any piece to keep it here.</p><a class="btn-bb" href="{% url 'shop_all' %}">Start browsing</a></div>
+  {% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "shop/base.html" %}
+{% block title %}My profile | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><span class="eyebrow">My account</span><h1>Hello, {{ user.first_name|default:"there" }}</h1>
+  <div class="mt-3 d-flex gap-3 flex-wrap small"><a href="{% url 'order_history' %}">Order history</a><a href="{% url 'wishlist' %}">Wishlist</a><a href="{% url 'track_order' %}">Track an order</a><a href="{% url 'password_change' %}">Change password</a></div></div></div>
+<section class="section--tight"><div class="container" style="max-width: 820px;">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <h2 class="mb-3">Your details</h2>
+    <div class="row">
+      <div class="col-md-6">{% include "shop/_field.html" with field=account_form.first_name %}</div>
+      <div class="col-md-6">{% include "shop/_field.html" with field=account_form.last_name %}</div>
+    </div>
+    {% include "shop/_field.html" with field=account_form.email %}
+    <h2 class="mt-4 mb-1">Saved delivery address</h2>
+    <p class="muted small">We'll pre-fill this at checkout.</p>
+    <div class="row">
+      <div class="col-md-6">{% include "shop/_field.html" with field=profile_form.phone %}</div>
+    </div>
+    {% include "shop/_field.html" with field=profile_form.address %}
+    <div class="row">
+      <div class="col-md-4">{% include "shop/_field.html" with field=profile_form.city %}</div>
+      <div class="col-md-4">{% include "shop/_field.html" with field=profile_form.state %}</div>
+      <div class="col-md-4">{% include "shop/_field.html" with field=profile_form.pincode %}</div>
+    </div>
+    <button class="btn-bb mt-2" type="submit">Save changes</button>
+  </form>
+</div></section>
+{% endblock %}

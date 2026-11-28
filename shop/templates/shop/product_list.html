@@ -1,0 +1,89 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ heading }} | {{ site.store_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <nav class="small muted" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'shop_all' %}">Shop</a>{% if active_category %} / {{ active_category.name }}{% endif %}</nav>
+    <h1>{{ heading }}</h1>
+    {% if intro %}<p class="muted mb-0">{{ intro }}</p>{% endif %}
+  </div>
+</div>
+
+<section class="section--tight">
+  <div class="container">
+    <div class="row g-5">
+      <aside class="col-lg-3">
+        <button class="btn-bb-outline btn-sm-bb d-lg-none mb-3 w-100" type="button" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="false">Filter &amp; sort</button>
+        <form class="filters collapse d-lg-block" id="filters" method="get">
+          <h6>Search</h6>
+          <input class="form-control" type="search" name="q" value="{{ cur.q }}" placeholder="Name, colour or SKU">
+
+          <h6>Category</h6>
+          {% if active_category %}
+            <a class="opt" href="{% url 'shop_all' %}">All categories</a>
+            {% for c in categories %}<a class="opt {% if c.pk == active_category.pk %}on{% endif %}" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+          {% else %}
+            <select class="form-select" name="category">
+              <option value="">All categories</option>
+              {% for c in categories %}<option value="{{ c.slug }}" {% if cur.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          {% endif %}
+
+          <h6>Price</h6>
+          <div class="d-flex gap-2">
+            <input class="form-control" type="number" min="0" name="min" value="{{ cur.min }}" placeholder="Min" aria-label="Minimum price">
+            <input class="form-control" type="number" min="0" name="max" value="{{ cur.max }}" placeholder="Max" aria-label="Maximum price">
+          </div>
+
+          {% if sizes %}
+          <h6>Size</h6>
+          <select class="form-select" name="size">
+            <option value="">Any size</option>
+            {% for s in sizes %}<option value="{{ s }}" {% if cur.size == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+          {% endif %}
+
+          {% if colors %}
+          <h6>Colour</h6>
+          <select class="form-select" name="color">
+            <option value="">Any colour</option>
+            {% for c in colors %}<option value="{{ c }}" {% if cur.color == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+          {% endif %}
+
+          <h6>Availability</h6>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="available" value="1" id="avail" {% if cur.available %}checked{% endif %}><label class="form-check-label" for="avail">In stock only</label></div>
+
+          <h6>Sort by</h6>
+          <select class="form-select" name="sort">
+            {% for key, label in sort_options %}<option value="{{ key }}" {% if cur.sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn-bb btn-sm-bb flex-fill" type="submit">Apply</button>
+            {% if has_filters %}<a class="btn-bb-outline btn-sm-bb" href="{{ request.path }}">Clear</a>{% endif %}
+          </div>
+        </form>
+      </aside>
+
+      <div class="col-lg-9">
+        <p class="muted small mb-4">{{ total }} piece{{ total|pluralize }}</p>
+        {% if products %}
+          <div class="row g-4">
+            {% for p in products %}<div class="col-6 col-md-4">{% include "shop/_product_card.html" %}</div>{% endfor %}
+          </div>
+          {% include "shop/_pagination.html" %}
+        {% else %}
+          <div class="empty">
+            <h2>Nothing here yet</h2>
+            <p class="muted">{% if has_filters %}No pieces match those filters. Try widening your search.{% else %}New pieces arrive often. Please check back soon.{% endif %}</p>
+            <a class="btn-bb-outline" href="{% url 'shop_all' %}">Browse everything</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

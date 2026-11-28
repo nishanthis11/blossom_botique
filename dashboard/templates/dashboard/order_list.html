@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load shop_extras %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Orders</h1><p class="muted">Confirm, ship and track customer orders.</p></div></div>
+<form class="d-filter" method="get">
+  <input class="form-control" type="search" name="q" value="{{ cur.q }}" placeholder="Order no., name, email or phone">
+  <select class="form-select" name="status"><option value="">All statuses</option>{% for code, label in statuses %}<option value="{{ code }}" {% if cur.status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="btn-bb btn-sm-bb" type="submit">Filter</button><a class="btn-text" href="{% url 'dashboard:order_list' %}">Reset</a>
+</form>
+<div class="d-card p-0"><div class="d-table-wrap"><table class="d-table">
+  <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="{% url 'dashboard:order_detail' o.pk %}"><strong>{{ o.order_number }}</strong></a><div class="muted small">{{ o.created_at|date:"j M Y, H:i" }}</div></td>
+      <td>{{ o.full_name }}<div class="muted small">{{ o.city }}</div></td>
+      <td>{{ o.item_count }}</td>
+      <td>{{ o.total|money }}</td>
+      <td>{{ o.get_payment_method_display }}<div>{% if o.is_paid %}<span class="pill pill--ok">Paid</span>{% else %}<span class="pill">Unpaid</span>{% endif %}</div></td>
+      <td><span class="status {{ o.status|status_class }}">{{ o.get_status_display }}</span></td>
+      <td class="text-end"><a href="{% url 'dashboard:order_detail' o.pk %}">Open</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center muted py-5">No orders match.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "shop/_pagination.html" %}
+{% endblock %}

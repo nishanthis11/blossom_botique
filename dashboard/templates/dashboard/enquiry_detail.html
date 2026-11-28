@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ enquiry.subject }}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><a class="small" href="{% url 'dashboard:enquiry_list' %}">&larr; All enquiries</a><h1>{{ enquiry.subject }}</h1><p class="muted">From {{ enquiry.name }} &middot; {{ enquiry.created_at|date:"j M Y, H:i" }}</p></div></div>
+<div class="row g-3"><div class="col-xl-8"><div class="d-card">
+  <p style="white-space: pre-line">{{ enquiry.message }}</p>
+  <hr class="rule my-4">
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn-bb btn-sm-bb" href="mailto:{{ enquiry.email }}?subject=Re: {{ enquiry.subject|urlencode }}">Reply by email</a>
+    <form method="post">{% csrf_token %}<button class="btn-bb-outline btn-sm-bb" type="submit">{% if enquiry.is_resolved %}Re-open{% else %}Mark as resolved{% endif %}</button></form>
+    <form method="post" onsubmit="return confirm('Delete this enquiry?');">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="btn-text" type="submit" style="color:var(--bad)">Delete</button></form>
+  </div>
+</div></div>
+<div class="col-xl-4"><div class="d-card"><h3>Contact details</h3><p class="mb-1"><a href="mailto:{{ enquiry.email }}">{{ enquiry.email }}</a></p>{% if enquiry.phone %}<p class="mb-0"><a href="tel:{{ enquiry.phone }}">{{ enquiry.phone }}</a></p>{% endif %}</div></div></div>
+{% endblock %}

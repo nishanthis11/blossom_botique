@@ -1,0 +1,35 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Order {{ order.order_number }} | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <a class="small" href="{% url 'order_history' %}">&larr; All orders</a>
+  <h1>Order {{ order.order_number }}</h1>
+  <p class="muted mb-0">Placed {{ order.created_at|date:"d M Y, H:i" }} &middot; <span class="status {{ order.status|status_class }}">{{ order.get_status_display }}</span></p>
+</div></div>
+<section class="section--tight"><div class="container" style="max-width: 900px;">
+  <div class="card-plain mb-4"><h3 class="mb-3">Tracking</h3>{% include "shop/_timeline.html" %}</div>
+  <div class="card-plain mb-4">
+    <h3 class="mb-3">Items</h3>
+    <table class="table-plain"><tbody>
+      {% for i in order.items.all %}<tr><td>{{ i.name }}<div class="muted small">{% if i.size %}Size {{ i.size }}{% endif %}{% if i.size and i.color %} &middot; {% endif %}{{ i.color }}</div></td><td>&times; {{ i.quantity }}</td><td class="text-end">{{ i.line_total|money }}</td></tr>{% endfor %}
+    </tbody></table>
+    <div class="mt-3 text-end">
+      <div class="muted">Subtotal {{ order.subtotal|money }}</div>
+      {% if order.discount %}<div class="muted">Discount ({{ order.coupon_code }}) &minus;{{ order.discount|money }}</div>{% endif %}
+      <div class="muted">Shipping {% if order.shipping %}{{ order.shipping|money }}{% else %}Free{% endif %}</div>
+      <div class="fs-5 mt-1">Total {{ order.total|money }}</div>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6"><div class="card-plain h-100"><h3>Delivering to</h3><p class="mb-0">{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}<br>{{ order.phone }}</p></div></div>
+    <div class="col-md-6"><div class="card-plain h-100"><h3>Payment</h3><p class="mb-0">{{ order.get_payment_method_display }} &middot; {% if order.is_paid %}Paid{% else %}Payment pending{% endif %}</p></div></div>
+  </div>
+  <a class="btn-bb-outline btn-sm-bb mt-4 me-2" href="{% url 'order_invoice' order.order_number %}" target="_blank">Print invoice</a>
+  {% if order.can_cancel %}
+  <form class="mt-4 d-inline-block" method="post" action="{% url 'order_cancel' order.order_number %}" onsubmit="return confirm('Cancel this order?');">
+    {% csrf_token %}<button class="btn-bb-outline btn-sm-bb" type="submit">Cancel order</button>
+  </form>
+  {% endif %}
+</div></section>
+{% endblock %}

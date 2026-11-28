@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}
+{% block title %}Create account | {{ site.store_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="auth-box">
+    <h1 class="text-center mb-4" style="font-size:2.2rem">Create your account</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="row">
+        <div class="col-6">{% include "shop/_field.html" with field=form.first_name %}</div>
+        <div class="col-6">{% include "shop/_field.html" with field=form.last_name %}</div>
+      </div>
+      {% include "shop/_field.html" with field=form.email %}
+      {% include "shop/_field.html" with field=form.password1 %}
+      {% include "shop/_field.html" with field=form.password2 %}
+      <button class="btn-bb w-100" type="submit">Create account</button>
+    </form>
+    <p class="text-center mt-4 mb-0 muted">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Order history | {{ site.store_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><span class="eyebrow">My account</span><h1>Order history</h1></div></div>
+<section class="section--tight"><div class="container">
+  {% if orders %}
+  <div class="table-responsive"><table class="table-plain">
+    <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><strong>{{ o.order_number }}</strong></td>
+        <td>{{ o.created_at|date:"d M Y" }}</td>
+        <td>{{ o.item_count }}</td>
+        <td>{{ o.total|money }}</td>
+        <td><span class="status {{ o.status|status_class }}">{{ o.get_status_display }}</span></td>
+        <td class="text-end"><a href="{{ o.get_absolute_url }}">View &amp; track</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+    <div class="empty"><h2>No orders yet</h2><p class="muted">When you place an order it will show up here.</p><a class="btn-bb" href="{% url 'shop_all' %}">Shop now</a></div>
+  {% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block content %}
+<div class="dash-top"><div><h1>Contact enquiries</h1><p class="muted">Messages sent from the Contact page.</p></div></div>
+<div class="d-filter"><a class="chip {% if not state %}on{% endif %}" href="?">All</a><a class="chip {% if state == 'open' %}on{% endif %}" href="?state=open">Open</a><a class="chip {% if state == 'resolved' %}on{% endif %}" href="?state=resolved">Resolved</a></div>
+<div class="d-card p-0"><div class="d-table-wrap"><table class="d-table">
+  <thead><tr><th>From</th><th>Subject</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for e in enquiries %}
+    <tr><td><strong>{{ e.name }}</strong><div class="muted small">{{ e.email }}</div></td><td><a href="{% url 'dashboard:enquiry_detail' e.pk %}">{{ e.subject }}</a></td><td>{{ e.created_at|date:"j M Y, H:i" }}</td>
+    <td>{% if e.is_resolved %}<span class="pill pill--ok">Resolved</span>{% else %}<span class="pill pill--warn">Open</span>{% endif %}</td><td class="text-end"><a href="{% url 'dashboard:enquiry_detail' e.pk %}">Read</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center muted py-5">No enquiries.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% include "shop/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}New product{% endif %}{% endblock %}
+{% block content %}
+<div class="dash-top"><div><a class="small" href="{% url 'dashboard:product_list' %}">&larr; All products</a><h1>{% if product %}{{ product.name }}{% else %}New product{% endif %}</h1></div>
+  {% if product %}<a class="btn-bb-outline btn-sm-bb" href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">View in shop</a>{% endif %}</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="d-card mb-3">
+        <h3>Basics</h3>
+        {% include "shop/_field.html" with field=form.name %}
+        <div class="row"><div class="col-md-6">{% include "shop/_field.html" with field=form.category %}</div><div class="col-md-6">{% include "shop/_field.html" with field=form.sku %}</div></div>
+        {% include "shop/_field.html" with field=form.description %}
+      </div>
+      <div class="d-card mb-3">
+        <h3>Photos</h3>
+        {% if images %}
+        <div class="row g-3 mb-3">
+          {% for im in images %}
+          <div class="col-6 col-md-3"><div class="img-tile"><img src="{{ im.image.url }}" alt="">
+            <label><input type="radio" name="cover" value="{{ im.pk }}"> Make cover</label>
+            <label><input type="checkbox" name="delete_images" value="{{ im.pk }}"> Remove</label></div></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% include "shop/_field.html" with field=form.new_images %}
+      </div>
+      <div class="d-card mb-3">
+        <h3>Options</h3>
+        <div class="row"><div class="col-md-6">{% include "shop/_field.html" with field=form.sizes %}</div><div class="col-md-6">{% include "shop/_field.html" with field=form.colors %}</div></div>
+      </div>
+    </div>
+    <div class="col-xl-4">
+      <div class="d-card mb-3">
+        <h3>Pricing</h3>
+        {% include "shop/_field.html" with field=form.price %}
+        {% include "shop/_field.html" with field=form.discount_price %}
+      </div>
+      <div class="d-card mb-3">
+        <h3>Stock</h3>
+        {% include "shop/_field.html" with field=form.stock %}
+        {% include "shop/_field.html" with field=form.low_stock_threshold %}
+      </div>
+      <div class="d-card mb-3">
+        <h3>Display</h3>
+        {% include "shop/_field.html" with field=form.is_active %}
+        {% include "shop/_field.html" with field=form.is_new_arrival %}
+        {% include "shop/_field.html" with field=form.is_best_seller %}
+      </div>
+      <button class="btn-bb w-100" type="submit">Save product</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
